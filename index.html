@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>نظام مراقبة جودة المطاعم - 2026</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    :root {
+      --primary: #00695c;
+      --primary-light: #26a69a;
+      --danger: #c62828;
+      --warning: #ef6c00;
+      --bg: #f4f6f8;
+      --card-bg: #ffffff;
+      --border: #e0e0e0;
+      --text-main: #212121;
+      --text-muted: #757575;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: auto;
+      padding: 10px;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 0 0 var(--radius) var(--radius);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    header .title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    header .subtitle {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .badge {
+      background: rgba(255,255,255,0.15);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    main {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 2fr 1.25fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      padding: 12px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .card-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 4px 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 11px;
+    }
+
+    .filters input,
+    .filters select {
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      min-width: 120px;
+      font-size: 11px;
+    }
+
+    .filters label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    thead {
+      background: #eceff1;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    th, td {
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      text-align: right;
+    }
+
+    th {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fafafa;
+    }
+
+    .clause-code {
+      font-weight: 600;
+      font-size: 11px;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .category-badge {
+      border-radius: 999px;
+      padding: 2px 6px;
+      font-size: 10px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .category-Fundamentals { border-color:#1b5e20; color:#1b5e20; }
+    .category-Facility\\ Hygiene { border-color:#283593; color:#283593; }
+    .category-Storage\\ and\\ Handling { border-color:#ef6c00; color:#ef6c00; }
+    .category-Cooking { border-color:#ad1457; color:#ad1457; }
+    .category-Cleaning\\ and\\ sanitation { border-color:#00838f; color:#00838f; }
+    .category-Contamination\\ prevention { border-color:#4e342e; color:#4e342e; }
+    .category-GHP { border-color:#6a1b9a; color:#6a1b9a; }
+    .category-Management\\ Commitment { border-color:#37474f; color:#37474f; }
+
+    .critical-tag {
+      color: var(--danger);
+      font-size: 10px;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .score-select {
+      width: 60px;
+      padding: 2px 4px;
+      font-size: 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 50px;
+      resize: vertical;
+      padding: 4px 6px;
+      font-size: 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .small-input {
+      width: 100%;
+      padding: 4px 6px;
+      font-size: 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      border-radius: 999px;
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .status-pass {
+      color: var(--primary);
+      border-color: var(--primary-light);
+      background: #e0f2f1;
+    }
+
+    .status-fail {
+      color: var(--danger);
+      border-color: var(--danger);
+      background: #ffebee;
+    }
+
+    .status-critical-fail {
+      color: #ffffff;
+      border-color: var(--danger);
+      background: var(--danger);
+    }
+
+    .status-text {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .score-main {
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .score-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      display:block;
+      margin-bottom:2px;
+    }
+
+    .grade-label {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .grade-pass {
+      color: var(--primary);
+    }
+
+    .grade-fail {
+      color: var(--danger);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 999px;
+      background: #eceff1;
+      padding: 2px 8px;
+      font-size: 10px;
+      margin: 2px 2px 0 0;
+    }
+
+    .chip span {
+      font-size: 10px;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 6px 12px;
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .flex-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .flex-1 {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .note {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .capa-list {
+      max-height: 260px;
+      overflow-y: auto;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      padding: 6px;
+      background: #fafafa;
+      font-size: 11px;
+    }
+
+    .capa-item {
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      padding: 4px 6px;
+      background: #fff;
+      margin-bottom: 4px;
+    }
+
+    .tag {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #eceff1;
+      margin-left: 4px;
+    }
+
+    .tag-critical {
+      background: #ffebee;
+      color: var(--danger);
+    }
+
+    .img-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 4px;
+      font-size: 10px;
+    }
+
+    .img-inputs input {
+      width: 100%;
+      padding: 4px 6px;
+      font-size: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .sticky-footer {
+      position: sticky;
+      bottom: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+      margin-top: 6px;
+    }
+
+    /* أزرار اختيار النموذج */
+    .form-switcher {
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin-top:8px;
+    }
+
+    .hidden {
+      display:none !important;
+    }
+
+    /* قسم الصور للزيارة */
+    .photo-preview {
+      display:flex;
+      gap:4px;
+      flex-wrap:wrap;
+      margin-top:4px;
+    }
+
+    .photo-preview img {
+      width:70px;
+      height:70px;
+      object-fit:cover;
+      border-radius:6px;
+      border:1px solid var(--border);
+    }
+
+    .email-section {
+      margin-top:8px;
+      border-top:1px solid var(--border);
+      padding-top:6px;
+    }
+
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- رأس التطبيق -->
+  <header>
+    <div>
+      <div class="title" id="hdrTitle">نظام فحص سلامة الغذاء للمطاعم 2026</div>
+      <div class="subtitle" id="hdrSub">Restaurant Food Safety Checklist &amp; CAPA</div>
+    </div>
+    <div class="header-meta">
+      <div class="badge">
+        <span id="lblDate">التاريخ:</span>
+        <span id="auditDate">14-02-2026</span>
+      </div>
+      <div class="badge">
+        <span id="lblAuditor">المُقيِّم:</span>
+        <input id="auditorName" class="small-input" style="width:120px;" placeholder="اسم المراقب">
+      </div>
+      <div class="badge">
+        <span id="lblBranch">الفرع:</span>
+        <input id="storeName" class="small-input" style="width:150px;" placeholder="Store ID / Name">
+      </div>
+    </div>
+
+    <button class="btn btn-outline" id="btnLangToggle" style="background:#fff;color:#00695c;">
+      English
+    </button>
+  </header>
+<header> ... </header>
+
+<!-- أزرار اختيار النماذج تحت الهيدر مباشرة -->
+<div class="card" style="margin-top:10px;">
+  <div class="section-title" id="lblFormChooser">اختر النموذج الذي تريد عرضه</div>
+  <div class="form-switcher">
+    <button class="btn btn-outline" id="btnShowChecklist">نموذج فحص سلامة الغذاء</button>
+    <button class="btn btn-outline" id="btnShowSummary">ملخص نتيجة الزيارة</button>
+    <button class="btn btn-outline" id="btnShowCapa">نموذج الإجراء التصحيحي CAPA</button>
+  </div>
+  <div class="note" id="noteFormChooser">
+    لا يظهر إلا نموذج واحد في نفس الوقت.
+  </div>
+</div>
+
+<main>
+  ...
+</main>
+
+  <main>
+
+    <!-- العمود الأيسر: نموذج الفحص -->
+    <section id="sectionChecklist">
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="chkTitle">نموذج فحص سلامة الغذاء</div>
+            <div class="card-subtitle" id="chkSub">Restaurant Food Safety Checklist 2026</div>
+          </div>
+          <div class="tabs">
+            <button class="tab-btn active" data-category="all" id="tabAll">كل البنود</button>
+            <button class="tab-btn" data-category="Fundamentals" id="tabFundamentals">الأساسيات</button>
+            <button class="tab-btn" data-category="Facility Hygiene" id="tabFacility">نظافة المنشأة</button>
+            <button class="tab-btn" data-category="Storage and Handling" id="tabStorage">التخزين والتداول</button>
+            <button class="tab-btn" data-category="Cooking" id="tabCooking">الطبخ</button>
+            <button class="tab-btn" data-category="Cleaning and sanitation" id="tabCleaning">التنظيف والتعقيم</button>
+            <button class="tab-btn" data-category="Contamination prevention" id="tabContamination">منع التلوث</button>
+            <button class="tab-btn" data-category="GHP" id="tabGhp">الممارسات الصحية</button>
+            <button class="tab-btn" data-category="Management Commitment" id="tabManagement">التزام الإدارة</button>
+          </div>
+        </div>
+
+        <div class="filters">
+          <label>
+            <span id="lblSearch">بحث:</span>
+            <input type="text" id="searchInput" placeholder="رقم البند أو الوصف...">
+          </label>
+          <label>
+            <span id="lblCriticalOnly">البنود الحرجة فقط</span>
+            <input type="checkbox" id="criticalOnly">
+          </label>
+          <label>
+            <span id="lblNcOnly">إظهار البنود التي بها مشكلة فقط</span>
+            <input type="checkbox" id="ncOnly">
+          </label>
+        </div>
+
+        <div style="max-height: 420px; overflow:auto; border-radius:6px; border:1px solid var(--border);">
+          <table id="checklistTable">
+            <thead>
+              <tr>
+                <th id="thNo">رقم</th>
+                <th id="thClause">البند</th>
+                <th id="thCategory">الفئة</th>
+                <th id="thCritical">حرج</th>
+                <th id="thWeight">الوزن</th>
+                <th id="thScore">الدرجة</th>
+                <th id="thRemarks">التغيير/ملاحظات عامة</th>
+                <th id="thIssue">تفاصيل المشكلة / الدليل</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- يتم البناء بالـ JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note" id="noteScore">
+          ملاحظة: الدرجة (Score) لكل بند من 0 إلى الوزن (Weight)؛ صفر = فشل كامل، والوزن الكامل = التزام تام.
+        </div>
+
+        <!-- قسم صور الزيارة -->
+        <div style="margin-top:8px;">
+          <div class="section-title" id="lblVisitPhotos">صور من الزيارة</div>
+          <input type="file" id="visitPhotos" accept="image/*" multiple capture="environment">
+          <div class="note" id="noteVisitPhotos">يمكنك التقاط الصور من كاميرا الجوال أو رفعها من الجهاز.</div>
+          <div class="photo-preview" id="visitPhotosPreview"></div>
+        </div>
+
+        <!-- قسم إعداد وإرسال التقرير -->
+        <div class="email-section">
+          <div class="section-title" id="lblReportSection">إرسال التقرير بالبريد الإلكتروني</div>
+          <div class="flex-row">
+            <div class="flex-1">
+              <label class="score-label" id="lblReportEmail">بريد المستلم</label>
+              <input type="email" id="reportEmail" class="small-input" placeholder="example@email.com">
+            </div>
+            <div class="flex-1">
+              <label class="score-label" id="lblReportFormat">نوع الملف</label>
+              <select id="reportFormat" class="small-input">
+                <option value="pdf">PDF</option>
+                <option value="excel">Excel</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:6px;">
+            <button class="btn btn-primary" id="btnSendReport">إرسال التقرير</button>
+            <div class="note" id="noteReportInfo">
+              سيتم تجهيز بيانات الزيارة وإرسالها لجهة الخادم (Apps Script أو خادم خارجي) لتوليد ملف PDF أو Excel وإرساله بالبريد.
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+</section>
+
+
+      <!-- بطاقة الملخص والنتيجة (تظهر/تختفي عبر الزر) -->
+      <div class="card" id="cardSummary">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="summaryTitle">ملخص نتيجة الزيارة</div>
+            <div class="card-subtitle" id="summarySub">Score, Grade &amp; Actions</div>
+          </div>
+          <button class="btn btn-outline" id="btnRecalc">إعادة حساب</button>
+        </div>
+
+        <div class="flex-row">
+          <div class="flex-1">
+            <div class="score-label" id="lblTotalScore">النتيجة الكلية (٪)</div>
+            <div class="score-main" id="overallScore">0.00%</div>
+            <div class="status-text" id="scoreInfo">
+              النتيجة تحسب أوتوماتيكياً من إجمالي الأوزان.
+            </div>
+          </div>
+          <div class="flex-1">
+            <div class="score-label" id="lblOverallStatus">الحالة العامة</div>
+            <div id="gradeBox">
+              <div class="grade-label grade-pass" id="gradeText">-</div>
+              <div class="status-text" id="gradeDesc"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title" style="margin-top:8px;" id="lblActionsPolicy">الإجراءات حسب السياسة</div>
+        <div id="actionsText" class="status-text">
+          لم يتم حساب النتيجة بعد.
+        </div>
+
+        <div class="section-title" style="margin-top:8px;" id="lblNcSummary">ملخص عدم المطابقة</div>
+        <div id="ncSummary" class="status-text">
+          لا توجد نقاط عدم مطابقة مسجلة حتى الآن.
+        </div>
+
+        <div class="sticky-footer">
+          <button class="btn btn-primary" id="btnGeneratePayload">تجهيز بيانات الإرسال إلى Google Sheet (JSON)</button>
+          <button class="btn btn-danger" id="btnReset">إعادة تعيين النموذج</button>
+          <div class="note" id="noteJson">
+            يمكنك استخدام JSON الناتج في Google Apps Script لإرساله إلى الشيت.
+          </div>
+        </div>
+      </div>
+
+      <!-- بطاقة نموذج CAPA (تظهر/تختفي عبر الزر) -->
+      <div class="card hidden" id="cardCapa">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="capaTitle">نموذج الإجراء التصحيحي CAPA</div>
+            <div class="card-subtitle" id="capaSub">CAPA Report - يتم تعبئته من الفرع بعد الزيارة</div>
+          </div>
+        </div>
+
+        <div class="flex-row">
+          <div class="flex-1">
+            <label class="score-label" id="lblCapaRestaurant">Restaurant ID / Name</label>
+            <input id="capaRestaurant" class="small-input" placeholder="نفس اسم الفرع أو الكود">
+          </div>
+          <div class="flex-1">
+            <label class="score-label" id="lblCapaCity">City</label>
+            <input id="capaCity" class="small-input" placeholder="المدينة">
+          </div>
+        </div>
+
+        <div class="flex-row" style="margin-top:4px;">
+          <div class="flex-1">
+            <label class="score-label" id="lblCapaAuditDate">Audit Date</label>
+            <input id="capaAuditDate" class="small-input" placeholder="تاريخ الزيارة">
+          </div>
+          <div class="flex-1">
+            <label class="score-label" id="lblCapaReportedBy">Reported By (name)</label>
+            <input id="capaReportedBy" class="small-input" placeholder="اسم مسؤول الفرع">
+          </div>
+        </div>
+
+        <div class="flex-row" style="margin-top:4px;">
+          <div class="flex-1">
+            <label class="score-label" id="lblCapaContact">Contact no.</label>
+            <input id="capaContact" class="small-input" placeholder="رقم التواصل">
+          </div>
+          <div class="flex-1">
+            <label class="score-label" id="lblCapaEmail">email</label>
+            <input id="capaEmail" class="small-input" placeholder="البريد الإلكتروني">
+          </div>
+        </div>
+
+        <div class="section-title" style="margin-top:8px;" id="lblCapaFromNc">نقاط CAPA المضافة من بنود الفحص</div>
+        <div class="capa-list" id="capaList">
+          لا توجد نقاط عدم مطابقة لنقلها إلى CAPA.
+        </div>
+
+        <div class="note" id="noteCapa">
+          يمكن للفرع إضافة صفوف جديدة يدوياً في Google Sheet (GCP no, NC description, Corrective Action, Action date, Picture Before, Picture After...).
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+</div>
+
+<script>
+  // ===================== بيانات البنود (GCP1..GCP37) =====================
+  const checklistItems = [
+    { no:"GCP1",  clause:"The restaurant has valid license and permits", category:"Fundamentals", weight:2, critical:false, change:"" },
+    { no:"GCP2",  clause:"All products are produced and received from approved suppliers", category:"Fundamentals", weight:4, critical:false, change:"" },
+    { no:"GCP3",  clause:"Hand held thermometer is available, calibrated, clean and sanitized, used correctly", category:"Fundamentals", weight:5, critical:true, change:"(Critical)" },
+    { no:"GCP4",  clause:"At least one on-shift manager and/or employee is certified internally on food safety practices", category:"Fundamentals", weight:4, critical:false, change:"وزن GMP4 تم زيادته إلى 4" },
+    { no:"GCP5",  clause:"The facility design, layout, furniture and fixtures has no source of contamination to products, menu items, equipment or employees", category:"Fundamentals", weight:5, critical:true, change:"(Critical)" },
+    { no:"GCP6",  clause:"No pest infestations, or signs of infestations in the facility or around the entrances", category:"Facility Hygiene", weight:5, critical:true, change:"(Critical)" },
+    { no:"GCP7",  clause:"IPM program implemented, periodic PCO visits, proper proofing on doors and exits, gaps and cracks closed", category:"Facility Hygiene", weight:1, critical:false, change:"" },
+    { no:"GCP8",  clause:"No signs of spoilage on any product (stale bread, rotten produce, rancid meat)", category:"Storage and Handling", weight:5, critical:true, change:"(Critical)" },
+    { no:"GCP9",  clause:"Frozen products stored at 0 F, solidly frozen, no signs of defrosting/refreezing", category:"Storage and Handling", weight:4, critical:false, change:"" },
+    { no:"GCP10", clause:"Chilled products and RTE chilled foods stored at 40 F inside primary chiller", category:"Storage and Handling", weight:4, critical:false, change:"" },
+    { no:"GCP11", clause:"All food products are within their primary shelflife", category:"Storage and Handling", weight:5, critical:true, change:"(Critical)" },
+    { no:"GCP12", clause:"Secondary shelf life followed for all products, labelled and monitored", category:"Storage and Handling", weight:2, critical:false, change:"" },
+    { no:"GCP13", clause:"Tertiary shelf life followed for cooked food items, alarms ON", category:"Storage and Handling", weight:2, critical:false, change:"" },
+    { no:"GCP14", clause:"Proper product handling during receiving, storage and preparation, off the floor, away from walls, FEFO followed", category:"Storage and Handling", weight:1, critical:false, change:"" },
+    { no:"GCP15", clause:"Beef patties reach internal temperature at or above 155 F", category:"Cooking", weight:5, critical:true, change:"(Critical)" },
+    { no:"GCP16", clause:"Chicken patties reach internal temperature at or above 167 F", category:"Cooking", weight:5, critical:true, change:"(Critical)" },
+    { no:"GCP17", clause:"Fish fillet reaches internal temperature at or above 160 F", category:"Cooking", weight:5, critical:true, change:"(Critical)" },
+    { no:"GCP18", clause:"Oil TPM reading 24 or below, not smoky or dark", category:"Cooking", weight:4, critical:false, change:"" },
+    { no:"GCP19", clause:"All menu items are freshly cooked, no reheating or re-cooking", category:"Cooking", weight:1, critical:false, change:"" },
+    { no:"GCP20", clause:"Floors, walls and ceiling clean and well maintained, scheduled cleaning followed", category:"Cleaning and sanitation", weight:2, critical:false, change:"" },
+    { no:"GCP21", clause:"Equipment and machinery clean and well maintained, scheduled cleaning followed", category:"Cleaning and sanitation", weight:3, critical:false, change:"" },
+    { no:"GCP22", clause:"Utensils, including small tools, clean and well maintained, sanitized periodically", category:"Cleaning and sanitation", weight:1, critical:false, change:"" },
+    { no:"GCP23", clause:"Back sink used to clean and sanitize utensils effectively at proper concentrations", category:"Cleaning and sanitation", weight:1, critical:false, change:"" },
+    { no:"GCP24", clause:"Ice and water from reliable safe source, not subject to contamination", category:"Contamination prevention", weight:2, critical:false, change:"" },
+    { no:"GCP25", clause:"Cross contamination risk eliminated by hygienic practices and segregation, color coded utensils", category:"Contamination prevention", weight:3, critical:false, change:"" },
+    { no:"GCP26", clause:"Gloves worn to prevent contamination, changed when necessary, not a source of contamination", category:"Contamination prevention", weight:2, critical:false, change:"" },
+    { no:"GCP27", clause:"Proper identification and control of chemicals, stored away from food and packaging", category:"Contamination prevention", weight:1, critical:false, change:"" },
+    { no:"GCP28", clause:"All workers have valid health cards", category:"GHP", weight:5, critical:true, change:"(Critical)" },
+    { no:"GCP29", clause:"Hand washing basin has water, AMH and drying towels, and not used to wash utensils", category:"GHP", weight:1, critical:false, change:"" },
+    { no:"GCP30", clause:"Hand washing practices followed effectively and on time", category:"GHP", weight:4, critical:false, change:"" },
+    { no:"GCP31", clause:"Employees wear clean and well maintained uniform and PPEs", category:"GHP", weight:1, critical:false, change:"" },
+    { no:"GCP32", clause:"Employees adhere to personal hygiene practices, no jewellery, trimmed nails, etc.", category:"GHP", weight:2, critical:false, change:"" },
+    { no:"GCP33", clause:"Employees with food-borne illness symptoms excluded from handling food; wounds covered", category:"GHP", weight:1, critical:false, change:"" },
+    { no:"GCP34", clause:"Daily food safety checks done, records available, in-charge has access to system", category:"Management Commitment", weight:1, critical:false, change:"" },
+    { no:"GCP35", clause:"Corrective action completed toward internal audits and regulatory inspections", category:"Management Commitment", weight:3, critical:false, change:"" },
+    { no:"GCP36", clause:"Corrective action plan for last 3rd party audit implemented within 30 days", category:"Management Commitment", weight:3, critical:false, change:"" },
+    { no:"GCP37", clause:"Employees aware of allergens and advise people with allergies not to eat", category:"Management Commitment", weight:2, critical:false, change:"" }
+  ];
+
+  // الحالة الحالية لكل بند
+  const checklistState = {};
+
+  // تهيئة التاريخ الحالي
+  document.getElementById("auditDate").textContent =
+    new Date().toLocaleDateString("ar-SA");
+
+  // بناء جدول البنود (درجات افتراضية = الوزن، لكن سنعيد التعيين عند "تقييم جديد")
+  const tbody = document.querySelector("#checklistTable tbody");
+  checklistItems.forEach(item => {
+    checklistState[item.no] = {
+      score: item.weight,
+      remarks: "",
+      issue: ""
+    };
+
+    const tr = document.createElement("tr");
+    tr.dataset.category = item.category;
+    tr.dataset.critical = item.critical ? "1" : "0";
+    tr.dataset.no = item.no;
+
+    tr.innerHTML = `
+      <td><span class="clause-code">${item.no}</span></td>
+      <td>
+        <div>${item.clause}</div>
+        ${item.change ? `<div class="card-subtitle">${item.change}</div>` : ""}
+      </td>
+      <td><span class="category-badge category-${item.category.replace(/ /g,"\\\\ ")}">${item.category}</span></td>
+      <td>${item.critical ? '<span class="critical-tag">Critical</span>' : '-'}</td>
+      <td>${item.weight}</td>
+      <td>
+        <select class="score-select" data-no="${item.no}">
+          ${Array.from({length:item.weight+1}, (_,i)=>`<option value="${i}">${i}</option>`).join("")}
+        </select>
+      </td>
+      <td>
+        <textarea placeholder="Remarks of changes" data-remarks="${item.no}"></textarea>
+      </td>
+      <td>
+        <textarea placeholder="Issue details / Evidence of NC" data-issue="${item.no}"></textarea>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // عند بدء تقييم جديد: جعل كل الدرجات فارغة (null) وواجهة select بدون اختيار
+  function startNewEvaluation() {
+    checklistItems.forEach(item => {
+      checklistState[item.no].score = null;
+    });
+    document.querySelectorAll(".score-select").forEach(sel => {
+      sel.value = "";
+    });
+    document.getElementById("overallScore").textContent = "0.00%";
+    document.getElementById("gradeText").textContent = "-";
+    document.getElementById("gradeText").className = "grade-label grade-pass";
+    document.getElementById("gradeDesc").textContent = "";
+    document.getElementById("actionsText").textContent = currentLang === "ar"
+      ? "لم يتم حساب النتيجة بعد."
+      : "Score has not been calculated yet.";
+    document.getElementById("ncSummary").textContent = currentLang === "ar"
+      ? "لا توجد نقاط عدم مطابقة مسجلة حتى الآن."
+      : "No non-conformities recorded yet.";
+    syncCapaList();
+  }
+
+  // التبويبات
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      filterRows();
+    });
+  });
+
+  // البحث والفلاتر
+  document.getElementById("searchInput").addEventListener("input", filterRows);
+  document.getElementById("criticalOnly").addEventListener("change", filterRows);
+  document.getElementById("ncOnly").addEventListener("change", filterRows);
+
+  function filterRows() {
+    const activeTab = document.querySelector(".tab-btn.active").dataset.category;
+    const search = document.getElementById("searchInput").value.toLowerCase();
+    const criticalOnly = document.getElementById("criticalOnly").checked;
+    const ncOnly = document.getElementById("ncOnly").checked;
+
+    document.querySelectorAll("#checklistTable tbody tr").forEach(tr => {
+      const no = tr.dataset.no.toLowerCase();
+      const text = tr.innerText.toLowerCase();
+      const isCritical = tr.dataset.critical === "1";
+      const cat = tr.dataset.category;
+      const scoreSelect = tr.querySelector(".score-select");
+      const scoreVal = scoreSelect.value === "" ? null : parseInt(scoreSelect.value || "0",10);
+      const item = checklistItems.find(x=>x.no===tr.dataset.no);
+      const isNC = scoreVal !== null && scoreVal < item.weight;
+
+      let show = true;
+
+      if (activeTab !== "all" && cat !== activeTab) show = false;
+      if (search && !(no.includes(search) || text.includes(search))) show = false;
+      if (criticalOnly && !isCritical) show = false;
+      if (ncOnly && !isNC) show = false;
+
+      tr.style.display = show ? "" : "none";
+    });
+  }
+
+  // تحديث حالة البنود عند تغيير الدرجة أو الملاحظات
+  document.querySelectorAll(".score-select").forEach(sel => {
+    sel.addEventListener("change", () => {
+      const no = sel.dataset.no;
+      const val = sel.value === "" ? null : parseInt(sel.value,10);
+      checklistState[no].score = val;
+    });
+  });
+  document.querySelectorAll("textarea[data-remarks]").forEach(ta => {
+    ta.addEventListener("input", () => {
+      const no = ta.dataset.remarks;
+      checklistState[no].remarks = ta.value;
+    });
+  });
+  document.querySelectorAll("textarea[data-issue]").forEach(ta => {
+    ta.addEventListener("input", () => {
+      const no = ta.dataset.issue;
+      checklistState[no].issue = ta.value;
+      syncCapaList();
+    });
+  });
+
+  // حساب النتيجة والدرجة
+  function calculateScore() {
+    let totalWeight = 0;
+    let obtained = 0;
+    let anyCriticalFailed = false;
+
+    checklistItems.forEach(item => {
+      const st = checklistState[item.no];
+      totalWeight += item.weight;
+      if (st && st.score !== null && st.score !== undefined) {
+        obtained += st.score;
+        if (item.critical && st.score < item.weight) {
+          anyCriticalFailed = true;
+        }
+      }
+    });
+
+    const percent = totalWeight ? (obtained / totalWeight) * 100 : 0;
+    const rounded = Math.round(percent * 100) / 100;
+    document.getElementById("overallScore").textContent = rounded.toFixed(2) + "%";
+
+    let gradeText = "";
+    let gradeDesc = "";
+    let gradeClassPass = true;
+    let actions = "";
+
+    if (anyCriticalFailed) {
+      gradeText = (currentLang === "ar") ? "فشل (حرج)" : "Fail (Critical)";
+      gradeDesc = (currentLang === "ar")
+        ? "فشل بسبب بند حرج غير ملتزم. يجب تصحيح المخالفة فوراً."
+        : "Failed due to at least one non-compliant critical item. Immediate correction required.";
+      gradeClassPass = false;
+      actions = (currentLang === "ar")
+        ? "• تصحيح جميع النقاط الحرجة فوراً أثناء الزيارة.\n• إرسال CAPA خلال 10 أيام عمل.\n• زيارة متابعة خلال 45 يوم."
+        : "• Correct all critical NCs during the visit.\n• Send CAPA within 10 working days.\n• Follow-up visit within 45 days.";
+    } else if (rounded >= 80) {
+      gradeText = (currentLang === "ar") ? "ناجح" : "Pass";
+      gradeDesc = (currentLang === "ar")
+        ? "الفرع ناجح (≥ 80٪)."
+        : "Restaurant passed (≥ 80%).";
+      gradeClassPass = true;
+      actions = (currentLang === "ar")
+        ? "• معالجة جميع نقاط عدم المطابقة وإرسال CAPA خلال 10 أيام عمل.\n• مراجعة الإجراءات في الزيارة القادمة."
+        : "• Address all NC points and send CAPA within 10 working days.\n• Review CAPA during next audit.";
+    } else {
+      gradeText = (currentLang === "ar") ? "راسب" : "Fail";
+      gradeDesc = (currentLang === "ar")
+        ? "الفرع راسب (< 80٪)."
+        : "Restaurant failed (< 80%).";
+      gradeClassPass = false;
+      actions = (currentLang === "ar")
+        ? "• معالجة جميع نقاط عدم المطابقة وإرسال CAPA خلال 10 أيام عمل.\n• زيارة متابعة كاملة خلال 90 يوم."
+        : "• Address all NC points and send CAPA within 10 working days.\n• Full follow-up visit within 90 days.";
+    }
+
+    const gradeTextEl = document.getElementById("gradeText");
+    gradeTextEl.textContent = gradeText;
+    gradeTextEl.className = "grade-label " + (gradeClassPass ? "grade-pass" : "grade-fail");
+    document.getElementById("gradeDesc").textContent = gradeDesc;
+    document.getElementById("actionsText").textContent = actions;
+
+    buildNcSummary();
+    syncCapaList();
+  }
+
+  document.getElementById("btnRecalc").addEventListener("click", calculateScore);
+
+  // ملخص عدم المطابقة
+  function buildNcSummary() {
+    const nc = [];
+    checklistItems.forEach(item => {
+      const st = checklistState[item.no];
+      if (!st) return;
+      if (st.score !== null && st.score < item.weight) {
+        nc.push({
+          no: item.no,
+          clause: item.clause,
+          category: item.category,
+          critical: item.critical,
+          weight: item.weight,
+          score: st.score,
+          issue: st.issue
+        });
+      }
+    });
+
+    const box = document.getElementById("ncSummary");
+    if (!nc.length) {
+      box.textContent = currentLang === "ar"
+        ? "لا توجد نقاط عدم مطابقة مسجلة."
+        : "No non-conformities recorded.";
+      return;
+    }
+
+    let txt = (currentLang === "ar")
+      ? ("عدد نقاط عدم المطابقة: " + nc.length + ". ")
+      : ("Number of NC points: " + nc.length + ". ");
+    const criticalCount = nc.filter(x=>x.critical).length;
+    if (criticalCount) {
+      txt += (currentLang === "ar")
+        ? ("منها " + criticalCount + " بند/بنود حرجة. ")
+        : (criticalCount + " of them are critical. ");
+    }
+    txt += (currentLang === "ar" ? "أمثلة: " : "Examples: ");
+    txt += nc.slice(0,3).map(x=> x.no + " (" + x.category + ")").join(" ، ");
+    box.textContent = txt;
+  }
+
+  // مزامنة قائمة CAPA مع البنود التي بها NC
+  function syncCapaList() {
+    const list = document.getElementById("capaList");
+    const ncItems = [];
+    checklistItems.forEach(item => {
+      const st = checklistState[item.no];
+      if (!st) return;
+      if (st.score !== null && st.score < item.weight) {
+        ncItems.push({
+          no:item.no,
+          clause:item.clause,
+          category:item.category,
+          critical:item.critical,
+          issue:st.issue
+        });
+      }
+    });
+
+    if (!ncItems.length) {
+      list.innerHTML = currentLang === "ar"
+        ? "لا توجد نقاط عدم مطابقة لنقلها إلى CAPA."
+        : "No NC points to transfer to CAPA.";
+      return;
+    }
+
+    list.innerHTML = "";
+    ncItems.forEach((it, index) => {
+      const div = document.createElement("div");
+      div.className = "capa-item";
+      div.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+          <div>
+            <strong>${it.no}</strong> - ${it.category}
+            ${it.critical ? '<span class="tag tag-critical">Critical</span>' : ""}
+          </div>
+          <div>#${index+1}</div>
+        </div>
+        <div style="margin-top:2px;">${it.clause}</div>
+        <div style="margin-top:2px; font-size:10px; color:var(--text-muted);">
+          ${currentLang === "ar" ? "وصف NC:" : "NC description:"}
+          ${it.issue || (currentLang === "ar" ? "لم يتم إدخال وصف للمشكلة بعد." : "No description entered yet.")}
+        </div>
+        <div style="margin-top:4px;">
+          <label class="score-label">${currentLang === "ar" ? "الإجراء التصحيحي" : "Corrective Action"}</label>
+          <textarea placeholder="${currentLang === "ar" ? "الإجراء التصحيحي المقترح من الفرع" : "Proposed corrective action"}"></textarea>
+        </div>
+        <div class="img-inputs">
+          <label>${currentLang === "ar" ? "تاريخ التنفيذ" : "Action date"}</label>
+          <input type="date">
+          <label>${currentLang === "ar" ? "صورة قبل (رابط أو اسم ملف)" : "Picture Before (URL or file name)"}</label>
+          <input type="text" placeholder="${currentLang === "ar" ? "before_xxx.jpg أو رابط صورة" : "before_xxx.jpg or image URL"}">
+          <label>${currentLang === "ar" ? "صورة بعد (رابط أو اسم ملف)" : "Picture After (URL or file name)"}</label>
+          <input type="text" placeholder="${currentLang === "ar" ? "after_xxx.jpg أو رابط صورة" : "after_xxx.jpg or image URL"}">
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  // إنشاء JSON للإرسال إلى Google Sheet
+  document.getElementById("btnGeneratePayload").addEventListener("click", () => {
+    const visit = {
+      storeName: document.getElementById("storeName").value || "",
+      auditorName: document.getElementById("auditorName").value || "",
+      auditDate: document.getElementById("auditDate").textContent,
+      overallScore: document.getElementById("overallScore").textContent,
+      grade: document.getElementById("gradeText").textContent,
+      items: checklistItems.map(item => {
+        const st = checklistState[item.no];
+        return {
+          no: item.no,
+          clause: item.clause,
+          category: item.category,
+          weight: item.weight,
+          critical: item.critical,
+          score: st.score,
+          remarks: st.remarks,
+          issue: st.issue
+        };
+      })
+    };
+    const jsonText = JSON.stringify(visit, null, 2);
+    const w = window.open();
+    w.document.write("<pre>"+jsonText.replace(/</g,"&lt;")+"</pre>");
+  });
+
+  // إعادة تعيين النموذج بالكامل
+  document.getElementById("btnReset").addEventListener("click", () => {
+    if (!confirm(currentLang === "ar"
+      ? "هل تريد مسح جميع البيانات وإعادة التعيين؟"
+      : "Do you want to clear all data and reset?")) return;
+
+    checklistItems.forEach(item => {
+      checklistState[item.no] = {
+        score: null,
+        remarks: "",
+        issue: ""
+      };
+    });
+    document.querySelectorAll(".score-select").forEach(sel=>{
+      sel.value = "";
+    });
+    document.querySelectorAll("textarea[data-remarks]").forEach(ta=>ta.value="");
+    document.querySelectorAll("textarea[data-issue]").forEach(ta=>ta.value="");
+    document.getElementById("overallScore").textContent = "0.00%";
+    document.getElementById("gradeText").textContent = "-";
+    document.getElementById("gradeText").className = "grade-label grade-pass";
+    document.getElementById("gradeDesc").textContent = "";
+    document.getElementById("actionsText").textContent = currentLang === "ar"
+      ? "لم يتم حساب النتيجة بعد."
+      : "Score has not been calculated yet.";
+    document.getElementById("ncSummary").textContent = currentLang === "ar"
+      ? "لا توجد نقاط عدم مطابقة مسجلة حتى الآن."
+      : "No non-conformities recorded yet.";
+    document.getElementById("visitPhotos").value = "";
+    document.getElementById("visitPhotosPreview").innerHTML = "";
+    syncCapaList();
+  });
+
+  // ========= تحميل وعرض الصور من كاميرا الجوال/الجهاز =========
+  const visitPhotosInput = document.getElementById("visitPhotos");
+  const visitPhotosPreview = document.getElementById("visitPhotosPreview");
+
+  visitPhotosInput.addEventListener("change", () => {
+    visitPhotosPreview.innerHTML = "";
+    const files = Array.from(visitPhotosInput.files || []);
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = document.createElement("img");
+        img.src = e.target.result;
+        visitPhotosPreview.appendChild(img);
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+
+  // ========= أزرار عرض النماذج الثلاثة (في العمود الأيمن) =========
+  const sectionChecklist = document.getElementById("sectionChecklist");
+const cardSummary = document.getElementById("cardSummary");
+const cardCapa = document.getElementById("cardCapa");
+
+function showOnly(view) {
+  // إخفاء الكل أولاً
+  sectionChecklist.classList.add("hidden");
+  cardSummary.classList.add("hidden");
+  cardCapa.classList.add("hidden");
+
+  // إظهار المطلوب فقط
+  if (view === "checklist") {
+    sectionChecklist.classList.remove("hidden");
+  } else if (view === "summary") {
+    cardSummary.classList.remove("hidden");
+  } else if (view === "capa") {
+    cardCapa.classList.remove("hidden");
+  }
+}
+document.getElementById("btnShowChecklist").addEventListener("click", () => {
+  showOnly("checklist");
+});
+
+document.getElementById("btnShowSummary").addEventListener("click", () => {
+  showOnly("summary");
+});
+
+document.getElementById("btnShowCapa").addEventListener("click", () => {
+  showOnly("capa");
+});
+
+// عند أول تحميل اجعل الافتراضي نموذج الفحص
+document.addEventListener("DOMContentLoaded", () => {
+  const saved = localStorage.getItem("appLang") || "ar";
+  applyLanguage(saved);
+  startNewEvaluation();
+  filterRows();
+  showOnly("checklist");
+});
+
+  // ========= إرسال التقرير بالبريد (تجهيز بيانات فقط) =========
+function sendReport(format) {
+  const email = document.getElementById("reportEmail").value.trim();
+  if (!email) {
+    alert(currentLang === "ar"
+      ? "فضلاً أدخل بريد المستلم أولاً."
+      : "Please enter recipient email first.");
+    return;
+  }
+
+    // هنا تجهز بيانات الزيارة وترسلها للباك-إند
+    const payload = {
+      format,
+      email,
+      visitDate: document.getElementById("auditDate").textContent,
+      storeName: document.getElementById("storeName").value || "",
+      auditorName: document.getElementById("auditorName").value || "",
+      overallScore: document.getElementById("overallScore").textContent,
+      grade: document.getElementById("gradeText").textContent
+    };
+
+    // مثال فقط: عرض الـ payload، ويمكنك تغييرها إلى fetch لـ Apps Script
+    console.log("Report payload", payload);
+
+    alert(currentLang === "ar"
+      ? "تم تجهيز بيانات التقرير. اربط هذه الدالة مع Google Apps Script أو خادم لإرسال ملف " + format.toUpperCase() + "."
+      : "Report data prepared. Connect this function with Apps Script/server to send " + format.toUpperCase() + " file.");
+  }
+
+  document.getElementById("btnSendReport").addEventListener("click", () => {
+    const format = document.getElementById("reportFormat").value;
+    sendReport(format);
+  });
+
+  // ============================= اللغة الثنائية =============================
+  const translations = {
+    ar: {
+      title_main: "نظام فحص سلامة الغذاء للمطاعم 2026",
+      subtitle_main: "Restaurant Food Safety Checklist & CAPA",
+      audit_date: "التاريخ",
+      auditor: "المُقيِّم",
+      branch: "الفرع",
+      checklist_title: "نموذج فحص سلامة الغذاء",
+      checklist_sub: "Restaurant Food Safety Checklist 2026",
+      all_items: "كل البنود",
+      fundamentals: "الأساسيات",
+      facility: "نظافة المنشأة",
+      storage: "التخزين والتداول",
+      cooking: "الطبخ",
+      cleaning: "التنظيف والتعقيم",
+      contamination: "منع التلوث",
+      ghp: "الممارسات الصحية",
+      management: "التزام الإدارة",
+      search: "بحث:",
+      critical_only: "البنود الحرجة فقط",
+      nc_only: "إظهار البنود التي بها مشكلة فقط",
+      recalc: "إعادة حساب",
+      reset: "إعادة تعيين النموذج",
+      payload: "تجهيز بيانات الإرسال إلى Google Sheet (JSON)",
+      pass: "ناجح",
+      fail: "راسب",
+      fail_critical: "فشل (حرج)",
+      thNo: "رقم",
+      thClause: "البند",
+      thCategory: "الفئة",
+      thCritical: "حرج",
+      thWeight: "الوزن",
+      thScore: "الدرجة",
+      thRemarks: "التغيير/ملاحظات عامة",
+      thIssue: "تفاصيل المشكلة / الدليل",
+      noteScore: "ملاحظة: الدرجة (Score) لكل بند من 0 إلى الوزن (Weight)؛ صفر = فشل كامل، والوزن الكامل = التزام تام.",
+      visitPhotos: "صور من الزيارة",
+      visitPhotosNote: "يمكنك التقاط الصور من كاميرا الجوال أو رفعها من الجهاز.",
+      reportSection: "إرسال التقرير بالبريد الإلكتروني",
+      reportEmail: "بريد المستلم",
+      reportFormat: "نوع الملف",
+      reportInfo: "سيتم تجهيز بيانات الزيارة وإرسالها لجهة الخادم لتوليد ملف PDF أو Excel وإرساله بالبريد.",
+      formChooser: "اختر النموذج الذي تريد عرضه",
+      formChooserNote: "لا يظهر إلا نموذج واحد في نفس الوقت في العمود الأيمن.",
+      showChecklist: "نموذج فحص سلامة الغذاء",
+      showSummary: "ملخص نتيجة الزيارة",
+      showCapa: "نموذج الإجراء التصحيحي CAPA",
+      summaryTitle: "ملخص نتيجة الزيارة",
+      summarySub: "Score, Grade & Actions",
+      totalScore: "النتيجة الكلية (٪)",
+      overallStatus: "الحالة العامة",
+      actionsPolicy: "الإجراءات حسب السياسة",
+      ncSummary: "ملخص عدم المطابقة",
+      jsonNote: "يمكنك استخدام JSON الناتج في Google Apps Script لإرساله إلى الشيت.",
+      capaTitle: "نموذج الإجراء التصحيحي CAPA",
+      capaSub: "CAPA Report - يتم تعبئته من الفرع بعد الزيارة",
+      capaRestaurant: "Restaurant ID / Name",
+      capaCity: "City",
+      capaAuditDate: "Audit Date",
+      capaReportedBy: "Reported By (name)",
+      capaContact: "Contact no.",
+      capaEmail: "email",
+      capaFromNc: "نقاط CAPA المضافة من بنود الفحص",
+      capaNote: "يمكن للفرع إضافة صفوف جديدة يدوياً في Google Sheet."
+    },
+    en: {
+      title_main: "Restaurant Food Safety Audit System 2026",
+      subtitle_main: "Restaurant Food Safety Checklist & CAPA",
+      audit_date: "Date",
+      auditor: "Auditor",
+      branch: "Branch",
+      checklist_title: "Food Safety Checklist",
+      checklist_sub: "Restaurant Food Safety Checklist 2026",
+      all_items: "All Items",
+      fundamentals: "Fundamentals",
+      facility: "Facility Hygiene",
+      storage: "Storage & Handling",
+      cooking: "Cooking",
+      cleaning: "Cleaning & Sanitation",
+      contamination: "Contamination Prevention",
+      ghp: "GHP",
+      management: "Management Commitment",
+      search: "Search:",
+      critical_only: "Critical only",
+      nc_only: "Show NC only",
+      recalc: "Recalculate",
+      reset: "Reset Form",
+      payload: "Generate JSON for Google Sheet",
+      pass: "Pass",
+      fail: "Fail",
+      fail_critical: "Fail (Critical)",
+      thNo: "No.",
+      thClause: "Clause",
+      thCategory: "Category",
+      thCritical: "Critical",
+      thWeight: "Weight",
+      thScore: "Score",
+      thRemarks: "Change / General remarks",
+      thIssue: "Issue details / Evidence",
+      noteScore: "Note: Score from 0 to item weight; 0 = full failure, full weight = full compliance.",
+      visitPhotos: "Visit photos",
+      visitPhotosNote: "You can capture from mobile camera or upload from device.",
+      reportSection: "Send report by email",
+      reportEmail: "Recipient email",
+      reportFormat: "File type",
+      reportInfo: "Visit data will be sent to backend to generate PDF or Excel and email it.",
+      formChooser: "Choose which form to show",
+      formChooserNote: "Only one form is visible at a time on the right column.",
+      showChecklist: "Food Safety Checklist",
+      showSummary: "Visit Summary Result",
+      showCapa: "CAPA Corrective Action Form",
+      summaryTitle: "Visit Summary Result",
+      summarySub: "Score, Grade & Actions",
+      totalScore: "Total Score (%)",
+      overallStatus: "Overall status",
+      actionsPolicy: "Actions as per policy",
+      ncSummary: "NC Summary",
+      jsonNote: "You can use JSON in Google Apps Script to send to sheet.",
+      capaTitle: "CAPA Corrective Action Form",
+      capaSub: "CAPA Report - to be filled by store after visit",
+      capaRestaurant: "Restaurant ID / Name",
+      capaCity: "City",
+      capaAuditDate: "Audit Date",
+      capaReportedBy: "Reported By (name)",
+      capaContact: "Contact no.",
+      capaEmail: "email",
+      capaFromNc: "CAPA items from checklist NCs",
+      capaNote: "Store can add more rows manually in Google Sheet."
+    }
+  };
+
+  let currentLang = "ar";
+
+  function applyLanguage(lang){
+    currentLang = lang;
+    localStorage.setItem("appLang", lang);
+
+    document.documentElement.lang = lang;
+    document.documentElement.dir = (lang === "ar") ? "rtl" : "ltr";
+
+    const t = translations[lang];
+
+    // رأس الصفحة
+    document.getElementById("hdrTitle").innerText = t.title_main;
+    document.getElementById("hdrSub").innerText = t.subtitle_main;
+    document.getElementById("lblDate").innerText = t.audit_date + ":";
+    document.getElementById("lblAuditor").innerText = t.auditor + ":";
+    document.getElementById("lblBranch").innerText = t.branch + ":";
+
+    // نموذج الفحص
+    document.getElementById("chkTitle").innerText = t.checklist_title;
+    document.getElementById("chkSub").innerText = t.checklist_sub;
+    document.getElementById("tabAll").innerText = t.all_items;
+    document.getElementById("tabFundamentals").innerText = t.fundamentals;
+    document.getElementById("tabFacility").innerText = t.facility;
+    document.getElementById("tabStorage").innerText = t.storage;
+    document.getElementById("tabCooking").innerText = t.cooking;
+    document.getElementById("tabCleaning").innerText = t.cleaning;
+    document.getElementById("tabContamination").innerText = t.contamination;
+    document.getElementById("tabGhp").innerText = t.ghp;
+    document.getElementById("tabManagement").innerText = t.management;
+
+    document.getElementById("lblSearch").innerText = t.search;
+    document.getElementById("lblCriticalOnly").innerText = t.critical_only;
+    document.getElementById("lblNcOnly").innerText = t.nc_only;
+
+    document.getElementById("thNo").innerText = t.thNo;
+    document.getElementById("thClause").innerText = t.thClause;
+    document.getElementById("thCategory").innerText = t.thCategory;
+    document.getElementById("thCritical").innerText = t.thCritical;
+    document.getElementById("thWeight").innerText = t.thWeight;
+    document.getElementById("thScore").innerText = t.thScore;
+    document.getElementById("thRemarks").innerText = t.thRemarks;
+    document.getElementById("thIssue").innerText = t.thIssue;
+    document.getElementById("noteScore").innerText = t.noteScore;
+
+    document.getElementById("lblVisitPhotos").innerText = t.visitPhotos;
+    document.getElementById("noteVisitPhotos").innerText = t.visitPhotosNote;
+
+    // ملخص الزيارة
+    document.getElementById("summaryTitle").innerText = t.summaryTitle;
+    document.getElementById("summarySub").innerText = t.summarySub;
+    document.getElementById("lblTotalScore").innerText = t.totalScore;
+    document.getElementById("lblOverallStatus").innerText = t.overallStatus;
+    document.getElementById("lblActionsPolicy").innerText = t.actionsPolicy;
+    document.getElementById("lblNcSummary").innerText = t.ncSummary;
+
+    document.getElementById("btnRecalc").innerText = t.recalc;
+    document.getElementById("btnReset").innerText = t.reset;
+    document.getElementById("btnGeneratePayload").innerText = t.payload;
+    document.getElementById("noteJson").innerText = t.jsonNote;
+
+    // اختيار النموذج
+    document.getElementById("lblFormChooser").innerText = t.formChooser;
+    document.getElementById("noteFormChooser").innerText = t.formChooserNote;
+    document.getElementById("btnShowChecklist").innerText = t.showChecklist;
+    document.getElementById("btnShowSummary").innerText = t.showSummary;
+    document.getElementById("btnShowCapa").innerText = t.showCapa;
+
+    // قسم التقرير بالبريد
+    document.getElementById("lblReportSection").innerText = t.reportSection;
+    document.getElementById("lblReportEmail").innerText = t.reportEmail;
+    document.getElementById("lblReportFormat").innerText = t.reportFormat;
+    document.getElementById("noteReportInfo").innerText = t.reportInfo;
+    document.getElementById("btnSendReport").innerText =
+      lang === "ar" ? "إرسال التقرير" : "Send report";
+
+    // CAPA
+    document.getElementById("capaTitle").innerText = t.capaTitle;
+    document.getElementById("capaSub").innerText = t.capaSub;
+    document.getElementById("lblCapaRestaurant").innerText = t.capaRestaurant;
+    document.getElementById("lblCapaCity").innerText = t.capaCity;
+    document.getElementById("lblCapaAuditDate").innerText = t.capaAuditDate;
+    document.getElementById("lblCapaReportedBy").innerText = t.capaReportedBy;
+    document.getElementById("lblCapaContact").innerText = t.capaContact;
+    document.getElementById("lblCapaEmail").innerText = t.capaEmail;
+    document.getElementById("lblCapaFromNc").innerText = t.capaFromNc;
+    document.getElementById("noteCapa").innerText = t.capaNote;
+
+    // زر التبديل
+    document.getElementById("btnLangToggle").innerText =
+      (lang === "ar") ? "English" : "العربية";
+
+    // تحديث النصوص الديناميكية حسب اللغة
+    calculateScore();
+    buildNcSummary();
+    syncCapaList();
+  }
+
+  document.getElementById("btnLangToggle").addEventListener("click", ()=>{
+    const newLang = (currentLang === "ar") ? "en" : "ar";
+    applyLanguage(newLang);
+  });
+
+  document.addEventListener("DOMContentLoaded", ()=>{
+    const saved = localStorage.getItem("appLang") || "ar";
+    applyLanguage(saved);
+    // عند أول تحميل: اعتبره تقييم جديد، فتكون الدرجات فارغة
+    startNewEvaluation();
+    filterRows();
+  });
+
+</script>
+
+</body>
+</html>
